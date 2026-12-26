@@ -46,3 +46,10 @@ pdflatex main.tex
 - The enzyme baseline uses literature Km and Ki but assumed/calibrated Vmax, F, kx and ky.
 - The archive still needs the full docking preparation and search-box settings from the original docking log for full reproducibility.
 - No GitHub/Zenodo DOI or author email is fabricated. Add these only after the repository is deposited and the author chooses the correct contact address.
+
+
+## Public repository
+
+GitHub: https://github.com/abrorialief-157/dhfr-trimethoprim-model
+
+The repository contains the manuscript source, Python scripts, input tables, generated figures, and numerical outputs. A DOI-backed Zenodo archive has not yet been created.
