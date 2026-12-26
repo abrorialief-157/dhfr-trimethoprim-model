@@ -1,0 +1,8 @@
+variant,delta_vina_kcal_mol
+WT,0.00
+L28R,0.95
+P21L,0.02
+W30R,-0.06
+A26T,-0.12
+D27E,0.76
+F153S,0.03

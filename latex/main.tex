@@ -1,0 +1,205 @@
+\documentclass[10pt,journal,compsoc]{IEEEtran}
+\usepackage{amsmath,amssymb,graphicx,booktabs,xcolor,url}
+\newcommand{\dd}{\mathrm{d}}
+
+\begin{document}
+\title{Linking DHFR Variant Inhibition to Population-Level Trimethoprim Thresholds: A Phase-Plane and Bifurcation Model}
+\author{Achmad Abrori Alief Thaaha\\Undergraduate Program in Biomedical Engineering, Universitas Gadjah Mada, Yogyakarta, Indonesia}
+\markboth{IEEE Transactions on Computational Biology and Bioinformatics}{Thaaha: DHFR--trimethoprim bifurcation analysis}
+\IEEEtitleabstractindextext{%
+\begin{abstract}
+Trimethoprim (TMP) inhibits bacterial dihydrofolate reductase (DHFR), while mutations in the chromosomal \emph{folA} gene can alter inhibitor binding and enzyme function. This study links variant-specific DHFR inhibition data to a reduced population-level model that includes density-dependent drug depletion. The model describes normalized bacterial density and free TMP concentration using two ordinary differential equations with logistic growth, Hill-type drug killing, first-order drug clearance, and cell-associated drug removal. For each variant, the effective half-effect concentration is scaled by a literature $K_i$ fold-change or by a docking-score-derived fold-change. The model has an extinct equilibrium and, over a parameter range, two positive equilibria; a transcritical bifurcation and a saddle-node bifurcation delimit a bistable interval. For wild-type DHFR, the calculated critical input rates are 0.0420 and 0.4402~\textmu g\,mL$^{-1}$\,h$^{-1}$. These are model input rates, not clinical dosing recommendations. The critical rates scale linearly with the assumed half-effect concentration. Five variants with a matched biochemical data source show an identical rank order between docking-derived and literature $K_i$ fold-changes (Spearman $\rho=1.00$, exact two-sided permutation $p=0.0167$), although docking underestimates the magnitude of the changes (RMSE 1.38 in $\log_2$ fold-change). P21L is analyzed separately because its matched wild-type reference comes from a different experimental study. An enzyme-level DHF/reduced-folate baseline has one stable equilibrium and no bifurcation under the tested assumptions. Population-model parameters remain illustrative and require calibration against TMP-specific time-kill or inoculum-series data.
+\end{abstract}
+\begin{IEEEkeywords}
+phase-plane analysis, saddle-node bifurcation, antibiotic resistance, dihydrofolate reductase, molecular docking
+\end{IEEEkeywords}}
+\maketitle
+\IEEEdisplaynontitleabstractindextext
+\IEEEpeerreviewmaketitle
+
+\section{Introduction}
+\IEEEPARstart{T}{rimethoprim} (TMP) is an antifolate antibacterial that competitively inhibits bacterial dihydrofolate reductase (DHFR), reducing the conversion of dihydrofolate (DHF) to tetrahydrofolate (THF), a precursor required for nucleotide biosynthesis \cite{Kwon2008,Huovinen2001}. TMP is used alone in selected indications and more commonly in combination with sulfamethoxazole; increasing resistance has narrowed its usefulness in some settings \cite{Huovinen2001,Huovinen1995}. Resistance can arise through changes in chromosomal DHFR, overproduction of the target, or acquisition of resistant \emph{dfr} genes \cite{Huovinen2001,Krucinska2022}. Specific substitutions in \emph{E. coli} DHFR alter substrate and inhibitor interactions, catalytic efficiency, and conformational dynamics \cite{Cammarata2017,Tamer2019,Cetin2022,Cetin2023,Cetin2025}.
+
+Molecular docking provides a rapid structural hypothesis for ligand--protein recognition, but scoring functions do not reliably reproduce experimental affinity magnitudes across all targets \cite{Trott2010,Eberhardt2021,Morris2009,Warren2006,Meng2011,Xu2022}. A docking score should therefore be treated as a comparative structural descriptor rather than a direct measurement of an inhibition constant. The distinction is important for DHFR because substrate affinity, inhibitor affinity, cofactor binding, catalytic turnover, and conformational dynamics can all change with mutation \cite{Cammarata2017,Tamer2019,Cetin2022,Cetin2023,Cetin2025}.
+
+At the population scale, antibiotic response can depend on initial bacterial density. Inoculum effects and bistable growth responses have been reported for several antimicrobial classes, and mathematical PK/PD models are increasingly used to connect drug exposure with bacterial growth and resistance \cite{Frenkel2021,Minichmayr2022,Mi2022,Witzany2023,Geyrhofer2023,DenkLobnig2023,Toprak2012,Li2025,Sundius2026,Yubero2026,Schardong2026}. Cell-associated uptake or drug inactivation can reduce extracellular drug availability, providing one possible route to density-dependent feedback \cite{Witzany2023,Geyrhofer2023}. However, these general observations do not establish that the specific linear depletion mechanism used here has been measured for TMP in \emph{E. coli}. We therefore treat it as a mechanistic hypothesis to be tested, not as a validated TMP-specific parameterization.
+
+This work connects variant-specific DHFR inhibition data to a reduced bacterial population--drug model. The contributions are:
+\begin{enumerate}
+\item a two-variable model with explicit drug depletion and analytical characterization of equilibria and bifurcation thresholds;
+\item a scaling relation connecting variant-specific effective inhibition changes to critical model input rates;
+\item a source-matched comparison between docking-derived fold-changes and published biochemical $K_i$ ratios, together with an enzyme-level DHF/reduced-folate baseline that has no population-level threshold behaviour.
+\end{enumerate}
+
+\section{Related Work}
+Studies of DHFR have established TMP as a competitive inhibitor and shown that resistance is not explained by a single structural contact. Kwon \emph{et al.} demonstrated that TMP inhibition can propagate through the folate network, affecting additional metabolic steps beyond DHFR \cite{Kwon2008}. Cammarata \emph{et al.} measured kinetic and inhibitory properties of the P21L and W30R chromosomal DHFR variants and found distinct resistance mechanisms \cite{Cammarata2017}. Tamer \emph{et al.} characterized a broader set of DHFR mutations under TMP selection and showed that catalytic power and resistance can exhibit epistasis \cite{Tamer2019}. More recent structural and computational studies have examined plasmid-encoded DHFRs, mutation-dependent hydrogen-bond dynamics, and kinetic barriers to inhibition \cite{Krucinska2022,Cetin2022,Cetin2023}. Cetin \emph{et al.} subsequently presented a thermodynamic-cycle framework that combines experimentally reported $K_i$ and $K_m$ values with free-energy calculations; the biochemical values tabulated in that paper are drawn from earlier experimental work rather than newly measured in that 2025 study \cite{Tamer2019,Cetin2025}. Folate-pathway modelling also illustrates why a two-state enzyme baseline should be interpreted as a reduction rather than a complete representation of folate metabolism \cite{Morgan2024}. A genetically engineered \emph{E. coli} surrogate has additionally been used to assess antifolate sensitivity, emphasizing the value of experimentally controlled biological models \cite{Suwanakitti2024}.
+
+Population-level antibiotic models provide a complementary perspective. Frenkel \emph{et al.} reported inoculum-dependent bistable growth dynamics for a range of antimicrobial agents in \emph{E. coli} cultures \cite{Frenkel2021}. Reviews of antibiotic time-course modelling and semi-mechanistic PK/PD approaches describe how growth, killing, drug exposure, and resistance can be represented with differential equations \cite{Minichmayr2022,Mi2022,Witzany2023}. Collective resistance models further show how population-level drug removal can create a minimum surviving inoculum \cite{Geyrhofer2023}. Community context and density-dependent dynamics are also recognized as important determinants of antimicrobial response \cite{DenkLobnig2023,Bollenbach2015}. Recent studies extend this direction through experimental and data-driven modelling of drug effects on bacterial growth, transient inoculum dynamics, and broader AMR model taxonomies \cite{Elitas2023,Li2025,Sundius2026,Yubero2026,Schardong2026}. These studies motivate population-level analysis but do not directly calibrate the TMP-specific uptake coefficient used in the present model.
+
+The computational docking literature also motivates conservative interpretation of scoring outputs. AutoDock Vina introduced an efficient empirical scoring and search framework, with later versions expanding supported methods and scripting interfaces \cite{Trott2010,Eberhardt2021}. Benchmarking has shown that docking pose generation and affinity ranking remain target-dependent and can fail for specific ligand--receptor systems \cite{Warren2006,Meng2011,Xu2022}. Finally, the phase-plane and bifurcation analysis used here follows standard nonlinear-dynamics methods for classifying equilibria, stability, and parameter-dependent transitions \cite{Strogatz2015,Murray2002}. The present study's gap is therefore not a new claim that DHFR mutations or inoculum effects exist, but a transparent mathematical connection between published variant-specific inhibition ratios and threshold behaviour in a deliberately reduced population model.
+
+\section{Model and Methods}\label{sec:methods}
+\subsection{Model formulation (A1)}
+Let $n=N/K$ be bacterial density relative to the carrying capacity $K$ and $C$ the free drug concentration. Cells grow logistically and are killed by drug through a Hill function; cells also deplete drug, and drug is supplied at rate $u$ and cleared at rate $\lambda$:
+\begin{align}
+\dot n &= r\,n(1-n)-d\,n\,H(C), \quad H(C)=\frac{C^{h}}{C^{h}+\mathrm{IC}_{50}^{h}},\label{eq:n}\\
+\dot C &= u-\kappa\,n\,C-\lambda\,C.\label{eq:C}
+\end{align}
+Parameters are defined in Table~\ref{tab:params} and Fig.~\ref{fig:diagram}. The input $u$ is a constant effective drug-supply rate in the model; it is not a clinical dose or a recommended dosing regimen. Assumptions: (i) well-mixed population; (ii) kill rate saturates at $d$; (iii) drug uptake is proportional to cell density; (iv) a single, non-evolving genotype per simulation; (v) the effect of a DHFR variant enters only through $\mathrm{IC}_{50}$.
+
+\textbf{Variant parameterization.} For variant $v$, $\mathrm{IC}_{50}^{v}=\mathrm{IC}_{50}^{WT}\,\phi_v$. The literature-based scaling uses $\phi_v=K_i^{v}/K_i^{WT}$, with the wild-type reference taken from the same experimental study as the mutant whenever possible. The docking-based scaling uses $\phi_v=\exp(\Delta S_v/RT)$, where $RT=0.616$~kcal/mol at 310~K and $\Delta S_v$ is the Vina score difference relative to WT. The latter is a model transformation, not a thermodynamic measurement. In competitive inhibition, $\mathrm{IC}_{50}=K_i(1+[S]/K_m)$; therefore, a $K_i$ ratio is not generally identical to an IC$_{50}$ ratio when substrate concentration or $K_m$ differs across variants. We use the ratio only as a transparent approximation and report the source-matched normalization.
+
+\begin{figure}[t]\centering
+\includegraphics[width=\columnwidth]{figures/fig1_model_diagram.pdf}
+\caption{Interaction diagram. Drug $C$ is supplied at rate $u$, cleared at rate $\lambda$, depleted by cells ($\kappa nC$) and inhibits growth through $dH(C)$. The DHFR variant sets $\mathrm{IC}_{50}$.}\label{fig:diagram}
+\end{figure}
+
+\begin{table}[t]\centering\caption{Parameters. Values of $r,d,h,\mathrm{IC}_{50},\lambda,\kappa$ are illustrative and not calibrated.}\label{tab:params}
+\begin{tabular}{llll}\toprule
+Symbol & Value & Unit & Source\\\midrule
+$r$ & 1.0 & h$^{-1}$ & assumed\\
+$d$ & 3.0 & h$^{-1}$ & assumed\\
+$h$ & 4 & -- & assumed\\
+$\mathrm{IC}_{50}^{WT}$ & 0.1 & \textmu g/mL & assumed\\
+$\lambda$ & 0.5 & h$^{-1}$ & assumed\\
+$\kappa$ & 10 & h$^{-1}$ & assumed\\
+$\phi_v$ & Table~\ref{tab:crit} & -- & \cite{Cetin2025,Cammarata2017}; docking\\\bottomrule
+\end{tabular}\end{table}
+
+\subsection{Steady states and stability (A2, A3)}
+For $n>0$ the $n$-nullcline is $r(1-n)=dH(C)$, i.e.
+\begin{equation}
+C(n)=\mathrm{IC}_{50}\left(\frac{\rho}{1-\rho}\right)^{1/h},\quad \rho=\frac{r(1-n)}{d},\label{eq:Cn}
+\end{equation}
+together with $n=0$; the $C$-nullcline is $C=u/(\lambda+\kappa n)$. Intersections satisfy $u=\mathcal U(n)\equiv C(n)(\lambda+\kappa n)$, which parameterizes all positive equilibria by $n\in(0,1)$. The extinct state is $(0,u/\lambda)$. The Jacobian is
+\begin{equation}
+J=\begin{bmatrix} r(1-2n)-dH & -d\,n\,H'(C)\\ -\kappa C & -\kappa n-\lambda\end{bmatrix}.\label{eq:J}
+\end{equation}
+At $n=0$ it is lower triangular with eigenvalues $r-dH(u/\lambda)$ and $-\lambda$. Stability follows from $\mathrm{Re}\,\mu_{1,2}<0$, with nodes, foci and saddles classified by trace $\tau$ and determinant $\Delta$ \cite{Strogatz2015}.
+
+\subsection{Bifurcation conditions (A5)}
+The extinct state changes stability when $H(u/\lambda)=r/d$, giving the transcritical dose
+\begin{equation}
+u_{TC}=\lambda\,\mathrm{IC}_{50}\left(\frac{r}{d-r}\right)^{1/h}.\label{eq:uTC}
+\end{equation}
+If $\mathcal U'(0)>0$, a branch of unstable equilibria emerges from $n=0$ at $u_{TC}$ and meets the survival branch in a saddle-node at $u_{SN}=\max_n\mathcal U(n)$, where $\mathcal U'(n_{SN})=0$. Because $C(n)\propto\mathrm{IC}_{50}$, $\mathcal U\propto \mathrm{IC}_{50}$ and hence
+\begin{equation}
+u_{TC}^{v}=\phi_v\,u_{TC}^{WT},\qquad u_{SN}^{v}=\phi_v\,u_{SN}^{WT},\qquad n_{SN}^{v}=n_{SN}^{WT}.\label{eq:scaling}
+\end{equation}
+
+\subsection{Numerical verification (A6)}
+Trajectories are integrated with \texttt{scipy.integrate.solve\_ivp}. We compare RK45, LSODA and Radau against a DOP853 reference ($\mathrm{rtol}=10^{-13}$) over tolerances $10^{-3}$--$10^{-11}$. Critical doses are found independently of Eqs.~\eqref{eq:uTC}--\eqref{eq:scaling} by bisection on simulated outcomes: survival from $n_0=0.9$ at $T=4000$~h for $u_{SN}$, and growth from $n_0=10^{-6}$ for $u_{TC}$.
+
+\subsection{Baseline and validation data (Q5, Q7)}
+The enzyme-level baseline contains DHF ($x$) and a lumped reduced-folate pool ($y$):
+\begin{align}
+\dot x &= F-v_{\mathrm{DHFR}}(x,I)-k_xx,\\
+\dot y &= v_{\mathrm{DHFR}}(x,I)-k_yy,\\
+v_{\mathrm{DHFR}}(x,I)&=\frac{V_{\max}x}{K_m(1+I/K_i)+x}.
+\end{align}
+Here $I$ is TMP concentration, and $y$ is a reduced-folate pool rather than a single measured folate species. Literature $K_m$ and $K_i$ values are listed in Table~\ref{tab:kinetics}. The WT, L28R, W30R, A26T, D27E, and F153S values are taken from the biochemical dataset reported by Tamer \emph{et al.} and reproduced in Table 2 of Cetin \emph{et al.}; the P21L values are from Cammarata \emph{et al.} \cite{Tamer2019,Cetin2025,Cammarata2017}. The Cetin 2025 paper uses previously reported biochemical data; it is not the original experimental source for those kinetic measurements. Because P21L comes from a separate study, its $K_i$ fold-change is normalized to the WT $K_i$ reported in that same Cammarata study and is excluded from the primary docking validation. The common $V_{\max}=1.0$~\textmu M/min, $k_x=k_y=0.05$~min$^{-1}$, and $x_{\mathrm{ref}}=2.86$~\textmu M are modelling assumptions; $F=0.643$~\textmu M/min is calibrated to satisfy the WT no-drug reference equilibrium $x^*=x_{\mathrm{ref}}$. These values are illustrative, not measured intracellular concentrations or enzyme capacities.
+
+Docking scores were calculated with AutoDock Vina 1.2.7 \cite{Trott2010,Eberhardt2021} using the E. coli DHFR crystal structure PDB 6XG5 and in-silico variants. The project redocking test reported an RMSD of 0.33--0.34~\AA. The six score differences relative to WT are $+0.95$ (L28R), $+0.76$ (D27E), $+0.03$ (F153S), $+0.02$ (P21L), $-0.06$ (W30R), and $-0.12$ (A26T) kcal/mol. These docking values are author-generated project data. The archive does not contain the complete receptor/ligand preparation and search-box settings, so those details must be added from the original docking log before external reproduction.
+\begin{table}[t]\centering
+\caption{DHFR kinetic inputs used in the reduced enzyme-level baseline. $K_i$ is in nM; the WT reference used for the fold-change is source-matched.}
+\label{tab:kinetics}
+\begin{tabular}{lrrrl}\toprule
+Variant & $K_m$ ($\mu$M) & $K_i$ (nM) & WT $K_i$ (nM) & Data source\\\midrule
+WT & 2.86 & 4.59 & 4.59 & Tamer et al.\\
+L28R & 0.95 & 61.94 & 4.59 & Tamer et al.\\
+P21L & 2.39 & 5.14 & 0.165 & Cammarata et al.\\
+W30R & 4.97 & 10.53 & 4.59 & Tamer et al.\\
+A26T & 7.65 & 10.10 & 4.59 & Tamer et al.\\
+D27E & 56.40 & 20.21 & 4.59 & Tamer et al.\\
+F153S & 11.32 & 17.00 & 4.59 & Tamer et al.\\\bottomrule
+\end{tabular}
+\end{table}
+
+
+\subsection{Sensitivity analysis (Q6)}
+We vary each parameter by $\pm20\%$ one at a time and, globally, draw 2000 Latin hypercube samples over $r\in[0.5,1.5]$, $d/r\in[1.5,5]$, $h\in[2,6]$, $\lambda\in[0.25,1]$, $\kappa\in[5,20]$ and $\Delta\Delta G\in[0,1.8]$~kcal/mol, reporting Spearman rank correlation with $\ln u_{SN}$. These ranges are analyst-selected uncertainty ranges, not confidence intervals or estimates from clinical pharmacokinetics.
+
+\section{Results}\label{sec:results}
+\subsection{Equilibria and stability (A2, A3)}
+For wild type, $u_{TC}=0.0420$ and $u_{SN}=0.4402$~\textmu g/mL/h ($n_{SN}=0.777$), a bistable window 10.5-fold wide. At $u=0.154$~\textmu g/mL/h the system has three equilibria (Fig.~\ref{fig:phase}): a stable extinct node $(0,0.309)$ with eigenvalues $-0.50$ and $-1.97$~h$^{-1}$; a saddle at $(0.144,0.0795)$ with eigenvalues $+1.04$ and $-3.13$~h$^{-1}$; and a stable survival node at $(0.999,0.0147)$ with eigenvalues $-0.99$ and $-10.5$~h$^{-1}$. For L28R at the same dose the extinct state is a saddle (eigenvalues $-0.50$, $+0.99$~h$^{-1}$) and survival is the only attractor. Along the whole branch, trace and determinant place equilibria in node or saddle regions with no focus (Fig.~\ref{fig:trdet}).
+
+\begin{figure*}[t]\centering
+\includegraphics[width=0.85\textwidth]{figures/fig2_phase_portraits.pdf}
+\caption{Phase portraits at $u=0.154$~\textmu g/mL/h. Red: $n$-nullclines; blue dashed: $C$-nullcline; filled/open circles: stable/unstable equilibria; coloured curves: trajectories from five initial conditions. (a) Wild type is bistable: small inocula are cleared and large inocula survive. (b) L28R (IC$_{50}$ $\times13.5$) has a single survival attractor.}\label{fig:phase}
+\end{figure*}
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.85\columnwidth]{figures/fig4_trace_det.pdf}
+\caption{Trace--determinant plane for the wild-type equilibrium branch, coloured by $n^*$.}\label{fig:trdet}
+\end{figure}
+
+\subsection{Bifurcations (A5) and variant shifts}
+Fig.~\ref{fig:bif}a shows the equilibrium diagram. The extinct state becomes stable at the transcritical point; the unstable branch it releases terminates at the saddle-node where the survival branch disappears. Bisection on trajectories gives $u_{TC}$ and $u_{SN}$ within $3\times10^{-5}$ relative error of Eqs.~\eqref{eq:uTC}--\eqref{eq:scaling} for WT, L28R and D27E (checked with docking-based IC$_{50}$). Table~\ref{tab:crit} lists critical doses using source-matched literature fold-changes. L28R requires a 13.5-fold higher model input rate and D27E 4.4-fold. The P21L ratio is 31.15 when normalized to the WT $K_i$ measured in the same Cammarata study; it is not directly comparable to the ratios from the Tamer dataset and is therefore excluded from the primary docking validation. Without drug depletion ($\kappa=0$, Fig.~\ref{fig:bif}c) the saddle-node vanishes and only the transcritical threshold $u_{TC}$ remains.
+
+\begin{figure*}[t]\centering
+\includegraphics[width=0.9\textwidth]{figures/fig3_bifurcation.pdf}
+\caption{Bifurcation diagrams in $u$. Solid: stable; dashed: unstable. Squares: transcritical; diamonds: saddle-node. (a) Wild type with bistable window shaded. (b) Variants with literature IC$_{50}$ fold-changes. (c) Baseline without drug depletion.}\label{fig:bif}
+\end{figure*}
+
+\begin{table}[t]\centering\caption{Critical model input rates (\textmu g\,mL$^{-1}$\,h$^{-1}$) for literature fold-change $\phi$ and docking-predicted fold-change.}\label{tab:crit}
+\begin{tabular}{lrrrrr}\toprule
+Variant & $\phi_{K_i}$ & $u_{TC}$ & $u_{SN}$ & $\phi_{dock}$ & $u_{SN}^{dock}$\\\midrule
+WT & 1.00 & 0.042 & 0.440 & 1.00 & 0.440\\
+P21L & 31.15 & 1.310 & 13.71 & 1.03 & 0.455\\
+W30R & 2.29 & 0.097 & 1.01 & 0.91 & 0.399\\
+A26T & 2.20 & 0.093 & 0.969 & 0.82 & 0.362\\
+D27E & 4.40 & 0.185 & 1.94 & 3.43 & 1.51\\
+F153S & 3.70 & 0.156 & 1.63 & 1.05 & 0.462\\
+L28R & 13.49 & 0.567 & 5.94 & 4.67 & 2.06\\\bottomrule
+\end{tabular}\end{table}
+
+\subsection{Numerical verification (A6)}
+At the working tolerance $\mathrm{rtol}=10^{-9}$ the final-state error of LSODA relative to the reference is $2.7\times10^{-11}$, and the simulated survival equilibrium matches Eq.~\eqref{eq:Cn} to $10^{-17}$. LSODA needs 753 function evaluations at $\mathrm{rtol}=10^{-11}$, versus 3404 (RK45) and 15415 (Radau); it was therefore chosen (Fig.~\ref{fig:conv}).
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.85\columnwidth]{figures/fig5_convergence.pdf}
+\caption{Final-state error versus relative tolerance for three solvers.}\label{fig:conv}
+\end{figure}
+
+\subsection{Validation against literature $K_i$ (Q5)}
+The primary comparison includes five variants (L28R, W30R, A26T, D27E, and F153S) whose $K_i$ values share the same underlying biochemical dataset reported by Tamer \emph{et al.} and reproduced in Cetin \emph{et al.} \cite{Tamer2019,Cetin2025}. The docking-derived fold-changes have the same rank order as the literature $K_i$ fold-changes (Spearman $\rho=1.00$, $n=5$; exact two-sided permutation $p=0.0167$). Magnitudes are systematically underestimated: the mean signed error is $-1.29$ and RMSE is 1.38 in $\log_2$ fold-change, corresponding to a geometric-mean underestimation of approximately 2.45-fold. This result supports rank-level consistency in this small matched set, not quantitative prediction of $K_i$.
+
+P21L is reported separately. Cammarata \emph{et al.} measured $K_i=0.165$ nM for WT and $5.14$ nM for P21L, giving a within-study $K_i$ fold-change of 31.15; the same study reported $\mathrm{IC}_{50}=20.4$ nM for WT and 220 nM for P21L, an $\mathrm{IC}_{50}$ fold-change of 10.78 \cite{Cammarata2017}. The Ki-proxy scenario in Table~\ref{tab:crit} therefore gives P21L thresholds of 1.310 and 13.71~$\mu$g\,mL$^{-1}$\,h$^{-1}$, whereas using the directly measured $\mathrm{IC}_{50}$ ratio gives 0.453 and 4.748~$\mu$g\,mL$^{-1}$\,h$^{-1}$. The difference demonstrates why $K_i$ and $\mathrm{IC}_{50}$ ratios should not be treated as interchangeable. The docking-derived fold-change for P21L is only 1.03. Because this comparison comes from a different experimental study and assay context, it is not pooled with the five-variant primary correlation.
+\begin{figure}[t]\centering
+\includegraphics[width=0.85\columnwidth]{figures/fig7_validation.pdf}
+\caption{Docking-predicted versus literature $K_i$ fold-change (log scale); dashed line is identity.}\label{fig:val}
+\end{figure}
+
+\subsection{Baseline comparison (Q7)}
+The enzyme-level model has $J=\begin{bmatrix}-(v'+k_x)&0\\ v'&-k_y\end{bmatrix}$ because $x$ does not depend on $y$; its eigenvalues are always negative real (maximum $-0.05$~min$^{-1}$ over 0--0.2~\textmu M TMP for WT, D27E and L28R). TMP shifts the equilibrium smoothly (Fig.~\ref{fig:base}): wild-type $y^*$ falls from 10.0 to 1.6~\textmu M, whereas L28R falls only from 11.6 to 9.3~\textmu M. No threshold dose exists; the baseline therefore cannot yield critical doses. It uses literature-derived $K_m$ and $K_i$ values, while $V_{\max}$, $F$, $k_x$, and $k_y$ remain assumed or calibrated model parameters; its weakness is the absence of a population endpoint.
+
+\begin{figure}[t]\centering
+\includegraphics[width=\columnwidth]{figures/fig8_baseline.pdf}
+\caption{Baseline enzyme-level model: (a) equilibrium reduced-folate pool versus TMP; (b) real parts of eigenvalues (solid/dashed: two eigenvalues).}\label{fig:base}
+\end{figure}
+
+\subsection{Sensitivity (Q6)}
+$u_{SN}$ is exactly proportional to IC$_{50}$ ($\pm20\%$ gives $\pm20\%$), next most sensitive to $\kappa$ ($\pm18.8\%$) and $h$ ($-14.0/+11.4\%$), and weakly to $r$, $d$ ($\approx5$--$6\%$) and $\lambda$ ($1.2\%$) (Fig.~\ref{fig:sens}a). Globally, $\Delta\Delta G$ dominates ($\rho=0.90$), followed by $\kappa$ (0.35) and $h$ (0.21). All 2000 samples were bistable, so this analysis does not probe parameter regions where bistability is lost.
+
+\begin{figure*}[t]\centering
+\includegraphics[width=0.85\textwidth]{figures/fig6_sensitivity.pdf}
+\caption{Sensitivity of the saddle-node dose $u_{SN}$. (a) One-at-a-time $\pm20\%$. (b) Spearman correlation from Latin hypercube sampling.}\label{fig:sens}
+\end{figure*}
+
+\section{Discussion}
+\textbf{Biological interpretation (A7).} The extinct state represents loss of the bacterial population in this deterministic model, the survival state represents persistence, and the saddle separates their basins of attraction. Between $u_{TC}$ and $u_{SN}$ the outcome depends on the initial inoculum (bistability/hysteresis). Above $u_{SN}$ the model has no positive-density attractor under constant input. These statements concern the mathematical system and should not be interpreted as clinical dosing guidance. Because the variant enters only through the effective $\mathrm{IC}_{50}$, all critical input rates shift proportionally with $\phi$ by construction.
+
+\textbf{Limitations.} (i) Parameters $r,d,h,\lambda,\kappa$ and $\mathrm{IC}_{50}^{WT}$ are illustrative; the TMP-specific density-dependent depletion mechanism and its coefficient $\kappa$ have not been experimentally established here. Evidence for inoculum effects in other antibiotic systems motivates the hypothesis but does not validate it for TMP \cite{Frenkel2021,Witzany2023,Geyrhofer2023}. (ii) The relation $\mathrm{IC}_{50}\propto K_i$ is an approximation that neglects substrate concentration and variant-dependent $K_m$; the P21L data directly demonstrate that the measured fold-changes in $K_i$ and $\mathrm{IC}_{50}$ can differ substantially. (iii) Docking used a rigid receptor; scoring-function errors and sampling limitations are well documented \cite{Warren2006,Xu2022}. (iv) The primary validation uses five variants from one biochemical dataset; P21L is sourced separately and is reported outside that correlation. The Cetin et al. (2025) paper reuses experimental data from Tamer et al. (2019), rather than reporting a new set of kinetic measurements. (v) Resistance also depends on DHFR expression, catalytic turnover, stability, cofactor availability, efflux, and other cellular effects not represented by the scalar $\mathrm{IC}_{50}$ \cite{Tamer2019,Cetin2022,Cetin2023,Cetin2025}. (vi) No MIC or TMP-specific inoculum-series data were collected for this study; hence there is no clinical or TMP-specific experimental validation. (vii) The uploaded project archive does not include complete docking preparation/search-box settings; these must be recovered from the original docking log for full reproducibility.
+
+\section{Conclusion}
+A two-variable model with drug depletion converts variant-specific effective inhibition changes into explicit critical input rates bounded by transcritical and saddle-node bifurcations. For five variants with matched biochemical provenance, docking reproduces the rank order of literature $K_i$ fold-changes but underestimates their magnitudes; the separate P21L comparison shows the sensitivity introduced by substituting $K_i$ for directly measured $\mathrm{IC}_{50}$. The enzyme-level baseline remains monostable and cannot generate population-level thresholds. TMP-specific time-kill and inoculum-series experiments are required to calibrate and test the population model.
+
+\section*{Data and Code Availability}
+The source code, input data tables, numerical outputs, and figure-generation scripts are included in the supplementary materials accompanying this manuscript. All figures and numerical results can be regenerated by installing the packages in \texttt{kode/requirements.txt} and running \texttt{python run\_all.py} from the \texttt{kode} directory.
+
+\section*{Acknowledgment}
+The author used generative-AI assistance for language editing and code-organization support. The author reviewed the analysis and is responsible for the final manuscript.
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+\end{document}
